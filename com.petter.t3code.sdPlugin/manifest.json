@@ -1,0 +1,97 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "UUID": "com.petter.t3code",
+  "Name": "T3 Code",
+  "Version": "0.1.0.0",
+  "Author": "Petter",
+  "Description": "See and control your T3 Code agents: thread status, approvals, stop, usage limits, context window and push-to-talk dictation.",
+  "URL": "https://github.com/pingdotgg/t3code",
+  "Category": "T3 Code",
+  "CategoryIcon": "imgs/plugin/category-icon",
+  "Icon": "imgs/plugin/marketplace",
+  "CodePath": "bin/plugin.js",
+  "PropertyInspectorPath": "ui/inspector.html",
+  "SDKVersion": 2,
+  "Software": {
+    "MinimumVersion": "7.1"
+  },
+  "OS": [
+    {
+      "Platform": "mac",
+      "MinimumVersion": "12"
+    },
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "Nodejs": {
+    "Version": "24",
+    "Debug": "enabled"
+  },
+  "Actions": [
+    {
+      "Name": "Thread Status",
+      "UUID": "com.petter.t3code.status",
+      "Icon": "imgs/actions/status/icon",
+      "Tooltip": "Working, waiting for approval, done… Press to open the thread.",
+      "Controllers": ["Keypad"],
+      "UserTitleEnabled": false,
+      "States": [{ "Image": "imgs/actions/status/key", "ShowTitle": false }]
+    },
+    {
+      "Name": "Approve",
+      "UUID": "com.petter.t3code.approve",
+      "Icon": "imgs/actions/approve/icon",
+      "Tooltip": "Lights up when an agent waits for approval. Press to approve, hold to decline.",
+      "Controllers": ["Keypad"],
+      "UserTitleEnabled": false,
+      "States": [{ "Image": "imgs/actions/approve/key", "ShowTitle": false }]
+    },
+    {
+      "Name": "Stop",
+      "UUID": "com.petter.t3code.stop",
+      "Icon": "imgs/actions/stop/icon",
+      "Tooltip": "Stops the running turn.",
+      "Controllers": ["Keypad"],
+      "UserTitleEnabled": false,
+      "States": [{ "Image": "imgs/actions/stop/key", "ShowTitle": false }]
+    },
+    {
+      "Name": "Usage Limits",
+      "UUID": "com.petter.t3code.usage",
+      "Icon": "imgs/actions/usage/icon",
+      "Tooltip": "How much of your Claude/Codex session and weekly limits is left. Press to cycle windows.",
+      "Controllers": ["Keypad", "Encoder"],
+      "UserTitleEnabled": false,
+      "Encoder": {
+        "layout": "layouts/canvas.json",
+        "TriggerDescription": {
+          "Rotate": "Switch provider",
+          "Push": "Refresh limits",
+          "Touch": "Refresh limits"
+        }
+      },
+      "States": [{ "Image": "imgs/actions/usage/key", "ShowTitle": false }]
+    },
+    {
+      "Name": "Context Window",
+      "UUID": "com.petter.t3code.context",
+      "Icon": "imgs/actions/context/icon",
+      "Tooltip": "How much of a thread's context window is left. Press to open the thread.",
+      "Controllers": ["Keypad"],
+      "UserTitleEnabled": false,
+      "States": [{ "Image": "imgs/actions/context/key", "ShowTitle": false }]
+    },
+    {
+      "Name": "Push to Talk",
+      "UUID": "com.petter.t3code.dictate",
+      "Icon": "imgs/actions/dictate/icon",
+      "Tooltip": "Hold to dictate into the T3 Code composer.",
+      "Controllers": ["Keypad"],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "States": [{ "Image": "imgs/actions/dictate/key", "ShowTitle": false }]
+    }
+  ]
+}

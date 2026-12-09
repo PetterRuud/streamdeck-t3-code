@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>T3 Code</title>
+    <style>
+      :root {
+        --bg: #2d2d2d;
+        --field: #3d3d3d;
+        --field-hover: #454545;
+        --text: #d8d8d8;
+        --muted: #969696;
+        --accent: #0a84ff;
+        --ok: #34d399;
+        --warn: #f5a524;
+        --bad: #ff6b6b;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 8px 12px 16px 0;
+        background: var(--bg);
+        color: var(--text);
+        font: 9pt -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      }
+      .item { display: flex; align-items: flex-start; min-height: 30px; margin: 4px 0; }
+      .label { flex: 0 0 94px; padding: 7px 10px 0 0; text-align: right; color: var(--muted); }
+      .value { flex: 1; min-width: 0; }
+      input[type='text'], select {
+        width: 100%;
+        height: 26px;
+        padding: 0 6px;
+        border: 1px solid transparent;
+        border-radius: 3px;
+        background: var(--field);
+        color: var(--text);
+        font: inherit;
+        outline: none;
+      }
+      input:focus, select:focus { border-color: var(--accent); }
+      .check { display: flex; align-items: center; gap: 6px; padding-top: 6px; cursor: pointer; }
+      .hint { color: var(--muted); font-size: 8pt; margin-top: 4px; line-height: 1.35; }
+      .row { display: flex; align-items: center; gap: 6px; }
+      button {
+        height: 26px;
+        padding: 0 10px;
+        border: 0;
+        border-radius: 3px;
+        background: var(--field);
+        color: var(--text);
+        font: inherit;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      button:hover { background: var(--field-hover); }
+      button.primary { background: var(--accent); color: #fff; }
+      .status { padding-top: 7px; font-weight: 600; }
+      .status.ok { color: var(--ok); }
+      .status.warn { color: var(--warn); }
+      .status.bad { color: var(--bad); }
+      .error { color: var(--bad); }
+      hr { border: 0; border-top: 1px solid #3a3a3a; margin: 10px 0 6px 94px; }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <div class="item" id="thread-item" hidden>
+      <div class="label">Thread</div>
+      <div class="value">
+        <select id="thread"></select>
+        <div class="hint" id="thread-hint"></div>
+      </div>
+    </div>
+
+    <div id="approve-section" hidden>
+      <div class="item">
+        <div class="label">Press</div>
+        <div class="value">
+          <select id="decision">
+            <option value="accept">Approve once</option>
+            <option value="acceptForSession">Approve for session</option>
+          </select>
+        </div>
+      </div>
+      <div class="item">
+        <div class="label"></div>
+        <div class="value">
+          <label class="check"><input type="checkbox" id="hold-decline" /> Hold to decline</label>
+          <div class="hint">Questions that need typed answers open the thread instead.</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="usage-section" hidden>
+      <div class="item">
+        <div class="label">Provider</div>
+        <div class="value"><select id="provider"></select></div>
+      </div>
+      <div class="item">
+        <div class="label">Window</div>
+        <div class="value">
+          <select id="window"></select>
+          <div class="hint">Press the key to cycle windows. On a dial: turn to switch provider, press to refresh.</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="dictate-section" hidden>
+      <div class="item">
+        <div class="label">Mode</div>
+        <div class="value">
+          <select id="mode">
+            <option value="hold">Hold to talk</option>
+            <option value="toggle">Tap to start / stop</option>
+          </select>
+          <div class="hint">
+            Brings T3 Code forward and sends its dictation shortcut (Settings → Keybindings → composer.dictation,
+            default Ctrl+Shift+D). Needs a local voice model or cloud voice set up in T3 Code.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <hr />
+
+    <div class="item">
+      <div class="label">T3 Code</div>
+      <div class="value">
+        <div class="status" id="conn-status">…</div>
+        <div class="hint" id="conn-detail"></div>
+      </div>
+    </div>
+    <div class="item" id="pair-item">
+      <div class="label">Pairing</div>
+      <div class="value">
+        <div class="row">
+          <button class="primary" id="pair-auto">Pair automatically</button>
+          <button id="unpair">Disconnect</button>
+        </div>
+        <div class="row" style="margin-top: 6px">
+          <input type="text" id="code" placeholder="Pairing code or link" />
+          <button id="pair-code">Pair</button>
+        </div>
+        <div class="hint">
+          Automatic pairing uses T3 Code's bundled <code>t3</code> CLI. Or create a code in T3 Code under
+          Settings → Authorized clients. The plugin only asks for read + operate access, and shows up there as
+          “Stream Deck”.
+        </div>
+        <div class="hint error" id="pair-error"></div>
+      </div>
+    </div>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const THREAD_ACTIONS = {
+        'com.petter.t3code.status': 'Automatic: most urgent thread',
+        'com.petter.t3code.approve': 'Automatic: any thread waiting',
+        'com.petter.t3code.stop': 'Automatic: latest running thread',
+        'com.petter.t3code.context': 'Automatic: most urgent thread',
+        'com.petter.t3code.dictate': 'Whatever thread is open',
+      };
+
+      let websocket = null;
+      let uuid = null;
+      let actionUuid = null;
+      let settings = {};
+      let threads = [];
+      let providers = [];
+
+      // Called by Stream Deck when the property inspector loads.
+      // eslint-disable-next-line no-unused-vars
+      function connectElgatoStreamDeckSocket(port, inUUID, registerEvent, info, actionInfo) {
+        uuid = inUUID;
+        const parsed = JSON.parse(actionInfo);
+        actionUuid = parsed.action;
+        settings = parsed.payload.settings || {};
+        setupSections();
+        render();
+
+        websocket = new WebSocket('ws://127.0.0.1:' + port);
+        websocket.onopen = () => {
+          websocket.send(JSON.stringify({ event: registerEvent, uuid }));
+          sendToPlugin({ type: 'getConnection' });
+          if (THREAD_ACTIONS[actionUuid]) sendToPlugin({ type: 'getThreads' });
+          if (actionUuid === 'com.petter.t3code.usage') sendToPlugin({ type: 'getProviders' });
+        };
+        websocket.onmessage = (msg) => {
+          const data = JSON.parse(msg.data);
+          if (data.event === 'didReceiveSettings') {
+            settings = data.payload.settings || {};
+            render();
+          } else if (data.event === 'sendToPropertyInspector') {
+            onPluginMessage(data.payload);
+          }
+        };
+      }
+
+      function sendToPlugin(payload) {
+        if (!websocket || websocket.readyState !== WebSocket.OPEN) return;
+        websocket.send(JSON.stringify({ action: actionUuid, event: 'sendToPlugin', context: uuid, payload }));
+      }
+
+      function saveSettings(patch) {
+        settings = Object.assign({}, settings, patch);
+        if (websocket && websocket.readyState === WebSocket.OPEN) {
+          websocket.send(JSON.stringify({ event: 'setSettings', context: uuid, payload: settings }));
+        }
+        render();
+      }
+
+      function setupSections() {
+        $('thread-item').hidden = !THREAD_ACTIONS[actionUuid];
+        $('approve-section').hidden = actionUuid !== 'com.petter.t3code.approve';
+        $('usage-section').hidden = actionUuid !== 'com.petter.t3code.usage';
+        $('dictate-section').hidden = actionUuid !== 'com.petter.t3code.dictate';
+        $('thread-hint').textContent =
+          actionUuid === 'com.petter.t3code.dictate'
+            ? 'Pick a thread to jump to it before dictating.'
+            : 'Automatic follows threads as they change: approvals first, then questions, failures and running work.';
+      }
+
+      function onPluginMessage(msg) {
+        if (!msg || typeof msg !== 'object') return;
+        if (msg.type === 'threads') {
+          threads = msg.threads || [];
+          renderThreads();
+        } else if (msg.type === 'providers') {
+          providers = msg.providers || [];
+          renderProviders();
+        } else if (msg.type === 'connection') {
+          renderConnection(msg);
+          // Lists arrive empty until connected; refresh them once we are.
+          if (msg.connection.kind === 'connected') {
+            if (THREAD_ACTIONS[actionUuid] && threads.length === 0) sendToPlugin({ type: 'getThreads' });
+            if (actionUuid === 'com.petter.t3code.usage' && providers.length === 0) sendToPlugin({ type: 'getProviders' });
+          }
+        } else if (msg.type === 'error') {
+          $('pair-error').textContent = msg.message;
+        }
+      }
+
+      function renderConnection(msg) {
+        const c = msg.connection;
+        const el = $('conn-status');
+        const labels = {
+          connected: ['Connected', 'ok'],
+          connecting: ['Connecting…', 'warn'],
+          pairing: ['Pairing…', 'warn'],
+          unpaired: ['Not paired', 'warn'],
+          offline: ['Offline — is T3 Code running?', 'bad'],
+        };
+        const [text, cls] = labels[c.kind] || [c.kind, ''];
+        el.textContent = text + (c.kind === 'connected' && msg.environment ? ' to ' + msg.environment : '');
+        el.className = 'status ' + cls;
+        $('conn-detail').textContent = [c.message, msg.origin].filter(Boolean).join(' · ');
+        $('unpair').hidden = c.kind === 'unpaired';
+        if (c.kind === 'connected') $('pair-error').textContent = '';
+        if (c.kind === 'connecting' || c.kind === 'pairing') setTimeout(() => sendToPlugin({ type: 'getConnection' }), 1500);
+      }
+
+      function option(value, label, selected) {
+        const o = document.createElement('option');
+        o.value = value;
+        o.textContent = label;
+        o.selected = selected;
+        return o;
+      }
+
+      function renderThreads() {
+        const select = $('thread');
+        const current = settings.thread || 'auto';
+        select.replaceChildren(option('auto', THREAD_ACTIONS[actionUuid] || 'Automatic', current === 'auto'));
+        let found = current === 'auto';
+        for (const t of threads) {
+          const label = (t.project ? t.project + ' · ' : '') + t.title + (t.state !== 'Idle' ? ' (' + t.state + ')' : '');
+          select.appendChild(option(t.id, label, t.id === current));
+          if (t.id === current) found = true;
+        }
+        if (!found) select.appendChild(option(current, '(thread not found)', true));
+      }
+
+      function renderProviders() {
+        const select = $('provider');
+        const current = settings.provider || '';
+        select.replaceChildren(option('', 'Automatic (Claude first)', !current));
+        for (const p of providers) select.appendChild(option(p.id, p.name, p.id === current));
+        const windowSelect = $('window');
+        const currentWindow = settings.window || 'all';
+        const provider = providers.find((p) => p.id === current) || providers[0];
+        windowSelect.replaceChildren(option('all', 'All (press to cycle)', currentWindow === 'all'));
+        const seen = new Set();
+        for (const w of provider ? provider.windows : []) {
+          if (seen.has(w.id)) continue;
+          seen.add(w.id);
+          windowSelect.appendChild(option(w.id, w.label, w.id === currentWindow));
+        }
+        for (const kind of ['session', 'weekly']) {
+          if (![...windowSelect.options].some((o) => o.value === kind) && !provider) {
+            windowSelect.appendChild(option(kind, kind[0].toUpperCase() + kind.slice(1), kind === currentWindow));
+          }
+        }
+      }
+
+      function render() {
+        renderThreads();
+        renderProviders();
+        $('decision').value = settings.decision || 'accept';
+        $('hold-decline').checked = settings.holdToDecline !== false;
+        $('mode').value = settings.mode || 'hold';
+      }
+
+      $('thread').addEventListener('change', (e) => saveSettings({ thread: e.target.value }));
+      $('decision').addEventListener('change', (e) => saveSettings({ decision: e.target.value }));
+      $('hold-decline').addEventListener('change', (e) => saveSettings({ holdToDecline: e.target.checked }));
+      $('provider').addEventListener('change', (e) => saveSettings({ provider: e.target.value || undefined, window: 'all' }));
+      $('window').addEventListener('change', (e) => saveSettings({ window: e.target.value }));
+      $('mode').addEventListener('change', (e) => saveSettings({ mode: e.target.value }));
+      $('pair-auto').addEventListener('click', () => {
+        $('pair-error').textContent = '';
+        sendToPlugin({ type: 'pair' });
+      });
+      $('pair-code').addEventListener('click', () => {
+        const code = $('code').value.trim();
+        if (!code) return;
+        $('pair-error').textContent = '';
+        $('code').value = '';
+        sendToPlugin({ type: 'pair', code });
+      });
+      $('unpair').addEventListener('click', () => sendToPlugin({ type: 'unpair' }));
+    </script>
+  </body>
+</html>
