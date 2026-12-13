@@ -21,7 +21,7 @@ const NAVIGATE_MS = 700;
  * connection — it only needs the desktop app.
  */
 export class PushToTalk extends T3Action<PushToTalkSettings> {
-  override readonly manifestId = 'com.petter.t3code.dictate';
+  override readonly manifestId = 'com.petter.turnkey.dictate';
   protected override readonly requiresConnection = false;
   private readonly keys = new DictationKeys();
   private shortcut = 'mod+shift+d';
@@ -58,17 +58,22 @@ export class PushToTalk extends T3Action<PushToTalkSettings> {
         await openThread(env, threadId);
         await new Promise((r) => setTimeout(r, NAVIGATE_MS));
       }
-      await this.keys.press(this.shortcut);
-      control.local.pressedAt = Date.now();
       if (toggle) {
-        // A quick tap in t3code's auto mode toggles; release right away.
-        await this.keys.release(this.shortcut);
+        // A quick tap in t3code's auto mode toggles dictation on or off.
+        await this.keys.tap(this.shortcut);
         control.local.listening = !control.local.listening;
       } else {
+        await this.keys.press(this.shortcut);
+        control.local.pressedAt = Date.now();
         control.local.listening = true;
       }
     } catch (error) {
       streamDeck.logger.error('push-to-talk failed', error);
+      if (error instanceof Error && error.message === 'Allow access') {
+        streamDeck.logger.warn(
+          'macOS blocked the keystroke. Allow Stream Deck under System Settings → Privacy & Security → Accessibility, and under Automation → System Events.'
+        );
+      }
       control.local.error = error instanceof Error ? fitMessage(error.message) : 'Failed';
       control.local.listening = false;
       setTimeout(() => {
@@ -88,9 +93,12 @@ export class PushToTalk extends T3Action<PushToTalkSettings> {
     // so releasing stops dictation instead of leaving it toggled on.
     const held = Date.now() - ((control.local.pressedAt as number | undefined) ?? 0);
     if (held < HOLD_THRESHOLD_MS + 50) await new Promise((r) => setTimeout(r, HOLD_THRESHOLD_MS + 50 - held));
-    await this.keys.release(this.shortcut);
-    control.local.listening = false;
-    this.render(control);
+    try {
+      await this.keys.release(this.shortcut);
+    } finally {
+      control.local.listening = false;
+      this.render(control);
+    }
   }
 }
 

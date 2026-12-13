@@ -1,9 +1,9 @@
-// Writes the plugin's static SVG icons (action list icons + default key images).
+// Writes the action list icons and default key images (SVG).
 // Run: node scripts/icons.mjs
 import fs from 'node:fs';
 import path from 'node:path';
 
-const root = path.join(import.meta.dirname, '..', 'com.petter.t3code.sdPlugin', 'imgs');
+const root = path.join(import.meta.dirname, '..', 'com.petter.turnkey.sdPlugin', 'imgs');
 const BG = '#111418';
 
 /** 24×24 glyphs, white on transparent. */
@@ -21,9 +21,6 @@ const glyphs = {
     '<rect x="9" y="3" width="6" height="11" rx="3" fill="#FFFFFF"/><path d="M6 11.5 a6 6 0 0 0 12 0" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/><path d="M12 17.5 v3" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>',
 };
 
-const logo =
-  '<rect x="2" y="2" width="20" height="20" rx="5" fill="none" stroke="#FFFFFF" stroke-width="1.8"/><text x="12" y="16.2" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="bold" fill="#FFFFFF" text-anchor="middle">T3</text>';
-
 const icon = (glyph, size) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24">${glyph}</svg>\n`;
 const key = (glyph) =>
@@ -38,4 +35,4 @@ for (const [name, glyph] of Object.entries(glyphs)) {
   write(path.join(root, 'actions', name, 'icon.svg'), icon(glyph, 20));
   write(path.join(root, 'actions', name, 'key.svg'), key(glyph));
 }
-write(path.join(root, 'plugin', 'category-icon.svg'), icon(logo, 28));
+// The category icon and plugin icons use the key logo; scripts/assets.ts writes them.

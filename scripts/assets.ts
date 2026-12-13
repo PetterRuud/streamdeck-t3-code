@@ -1,6 +1,8 @@
-// Renders the Marketplace thumbnail and gallery images (1920×960 PNG) from the
-// plugin's real key and dial drawings, using headless Microsoft Edge / Chrome.
-// Run: pnpm gallery
+// Renders the brand and Marketplace assets with headless Microsoft Edge / Chrome:
+// - the key logo as the category icon (SVG) and the plugin icon (256/512 PNG)
+// - the Marketplace app icon (288 PNG), thumbnail and gallery (1920×960 PNG),
+//   drawn from the plugin's real key and dial images.
+// Run: pnpm assets
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -8,6 +10,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import {
+  keyGlyph,
   renderApprove,
   renderDialBars,
   renderDictate,
@@ -17,6 +20,34 @@ import {
 } from '../src/render';
 
 const OUT = path.resolve('marketplace');
+const PLUGIN_IMGS = path.resolve('com.petter.turnkey.sdPlugin', 'imgs', 'plugin');
+const ACCENT = '#38BDF8';
+
+// ---- Brand: the key logo ----------------------------------------------------------
+
+/** Full-bleed square icon: the key on a dark background. */
+const brandIcon = (size: number) => {
+  const glyph = 19; // how much of the icon the 24-unit glyph grid fills, in 24ths
+  const scale = (size * glyph) / 24 / 24;
+  const offset = (size - 24 * scale) / 2;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+    <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1B2330"/><stop offset="1" stop-color="#0E1116"/></linearGradient></defs>
+    <rect width="${size}" height="${size}" fill="url(#bg)"/>
+    <g transform="translate(${offset} ${offset}) scale(${scale})">${keyGlyph('#FFFFFF', ACCENT)}</g>
+  </svg>`;
+};
+
+fs.writeFileSync(
+  path.join(PLUGIN_IMGS, 'category-icon.svg'),
+  `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24">${keyGlyph('#FFFFFF')}</svg>\n`
+);
+
+/** Square PNGs rendered from SVG: [file, size]. */
+const icons: [string, number][] = [
+  [path.join(PLUGIN_IMGS, 'icon.png'), 256],
+  [path.join(PLUGIN_IMGS, 'icon@2x.png'), 512],
+  [path.join(OUT, 'app-icon.png'), 288],
+];
 const W = 1920;
 const H = 960;
 
@@ -74,15 +105,16 @@ const fig = (src: string, caption: string, detail = '') =>
 const page = (body: string) =>
   `<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head><body>${body}</body></html>`;
 
-const appIcon = `data:image/png;base64,${fs.readFileSync(path.join(OUT, 'app-icon.png')).toString('base64')}`;
+const appIcon = `data:image/svg+xml;base64,${Buffer.from(brandIcon(288)).toString('base64')}`;
 
 const pages: Record<string, string> = {
   thumbnail: page(`
     <div class="page" style="flex-direction:row;align-items:center;gap:96px">
       <div style="flex:0 0 760px">
         <img src="${appIcon}" style="width:144px;height:144px;border-radius:32px;box-shadow:0 0 0 3px #232933">
-        <h1 style="margin-top:44px;font-size:96px">T3 Code</h1>
-        <p class="sub" style="font-size:38px">Watch, approve and stop your coding agents right from Stream Deck.</p>
+        <h1 style="margin-top:44px;font-size:96px">Turnkey</h1>
+        <p class="sub" style="font-size:38px">Watch, approve and stop your T3 Code agents right from Stream Deck.</p>
+        <p class="sub" style="font-size:24px;margin-top:28px;color:#7D8692">Unofficial plugin. Not affiliated with T3 Tools.</p>
       </div>
       <div style="display:grid;grid-template-columns:repeat(3,236px);gap:28px">
         ${[keys.status, keys.approve, keys.stop, keys.usage, keys.context, keys.dictate].map((k) => key(k, 236)).join('')}
@@ -178,21 +210,29 @@ function findBrowser(): string {
 }
 
 const browser = findBrowser();
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sd-gallery-'));
-for (const [name, html] of Object.entries(pages)) {
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sd-assets-'));
+
+function screenshot(name: string, html: string, out: string, width: number, height: number): void {
   const file = path.join(tmp, `${name}.html`);
   fs.writeFileSync(file, html);
-  const out = path.join(OUT, `${name}.png`);
   execFileSync(browser, [
     '--headless=new',
     '--disable-gpu',
     '--hide-scrollbars',
     '--force-device-scale-factor=1',
     `--user-data-dir=${path.join(tmp, 'profile')}`,
-    `--window-size=${W},${H}`,
+    `--window-size=${width},${height}`,
     `--screenshot=${out}`,
     pathToFileURL(file).href,
   ], { stdio: 'ignore' });
   console.log(`wrote ${path.relative(process.cwd(), out)}`);
+}
+
+for (const [out, size] of icons) {
+  const html = `<!doctype html><html><head><style>html,body{margin:0;width:${size}px;height:${size}px;overflow:hidden}svg{display:block}</style></head><body>${brandIcon(size)}</body></html>`;
+  screenshot(path.basename(out, '.png'), html, out, size, size);
+}
+for (const [name, html] of Object.entries(pages)) {
+  screenshot(name, html, path.join(OUT, `${name}.png`), W, H);
 }
 fs.rmSync(tmp, { recursive: true, force: true });

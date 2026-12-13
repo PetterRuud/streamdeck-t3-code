@@ -1,7 +1,7 @@
 import { exec } from 'node:child_process';
 import { defineConfig } from 'rolldown';
 
-const sdPlugin = 'com.petter.t3code.sdPlugin';
+const sdPlugin = 'com.petter.turnkey.sdPlugin';
 
 export default defineConfig({
   input: 'src/plugin.ts',
@@ -33,7 +33,7 @@ export default defineConfig({
       name: 'restart-plugin-when-watching',
       writeBundle() {
         if (this.meta.watchMode) {
-          exec('streamdeck restart com.petter.t3code', (error) => {
+          exec('streamdeck restart com.petter.turnkey', (error) => {
             if (error) console.error(error.message);
           });
         }

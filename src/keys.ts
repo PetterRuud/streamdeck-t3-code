@@ -228,23 +228,113 @@ export class DictationKeys {
     if (process.platform === 'darwin') await macTap(shortcut);
   }
 
+  /** Focuses T3 Code and taps the shortcut once (press and release). */
+  async tap(shortcut: string): Promise<void> {
+    if (process.platform === 'darwin') {
+      await macTap(shortcut);
+      return;
+    }
+    await this.press(shortcut);
+    await this.release(shortcut);
+  }
+
   dispose(): void {
     this.win?.dispose();
   }
 }
 
-function macTap(shortcut: string): Promise<void> {
-  const parts = shortcut.toLowerCase().split('+');
+const MAC_MODIFIERS: Record<string, string> = {
+  mod: 'command down',
+  cmd: 'command down',
+  meta: 'command down',
+  shift: 'shift down',
+  alt: 'option down',
+  option: 'option down',
+  ctrl: 'control down',
+  control: 'control down',
+};
+
+/** macOS virtual key codes for keys `keystroke` can't type as characters. */
+const MAC_KEY_CODES: Record<string, number> = {
+  space: 49,
+  enter: 36,
+  return: 36,
+  escape: 53,
+  esc: 53,
+  tab: 48,
+  backspace: 51,
+  delete: 51,
+  f1: 122,
+  f2: 120,
+  f3: 99,
+  f4: 118,
+  f5: 96,
+  f6: 97,
+  f7: 98,
+  f8: 100,
+  f9: 101,
+  f10: 109,
+  f11: 103,
+  f12: 111,
+};
+
+/** Error number the script raises when T3 Code doesn't come to the front. */
+const NOT_FRONTMOST = 9001;
+
+/**
+ * AppleScript that brings T3 Code to the front, waits until it really is the
+ * frontmost app, then sends the shortcut once. Waiting matters: if the app is
+ * still launching, the keystroke would otherwise land in whatever app is in front.
+ */
+export function macKeystrokeScript(shortcut: string): string[] {
+  const parts = shortcut.toLowerCase().split('+').filter(Boolean);
   const key = parts.pop() ?? 'd';
-  const using = parts
-    .map((p) => ({ mod: 'command down', cmd: 'command down', meta: 'command down', shift: 'shift down', alt: 'option down', option: 'option down', ctrl: 'control down', control: 'control down' })[p])
-    .filter(Boolean);
-  const script = [
-    `tell application id "${APP_BUNDLE_ID}" to activate`,
-    'delay 0.15',
-    `tell application "System Events" to keystroke "${key.replace(/"/g, '')}"${using.length ? ` using {${using.join(', ')}}` : ''}`,
+  const using = parts.map((p) => {
+    const mod = MAC_MODIFIERS[p];
+    if (!mod) throw new Error(`unsupported modifier "${p}" in shortcut "${shortcut}"`);
+    return mod;
+  });
+  const modifiers = using.length ? ` using {${using.join(', ')}}` : '';
+  let send: string;
+  if (MAC_KEY_CODES[key] !== undefined) send = `key code ${MAC_KEY_CODES[key]}${modifiers}`;
+  else if (/^[a-z0-9.,/;'[\]\-=`]$/.test(key)) send = `keystroke "${key.replace(/["\\]/g, '\\$&')}"${modifiers}`;
+  else throw new Error(`unsupported key "${key}" in shortcut "${shortcut}"`);
+  // The app is brought forward with `open -b` first (see macTap), which needs no
+  // Automation permission for T3 Code itself; only System Events is scripted here.
+  return [
+    'tell application "System Events"',
+    '  set frontId to ""',
+    '  repeat 30 times',
+    '    set frontId to bundle identifier of (first application process whose frontmost is true)',
+    `    if frontId is "${APP_BUNDLE_ID}" then exit repeat`,
+    '    delay 0.1',
+    '  end repeat',
+    `  if frontId is not "${APP_BUNDLE_ID}" then error "T3 Code did not come to the front" number ${NOT_FRONTMOST}`,
+    `  ${send}`,
+    'end tell',
   ];
+}
+
+/** Turns osascript failures into short messages that fit on a key. */
+export function macErrorMessage(stderr: string): string {
+  // -1743: not allowed to send Apple events; 1002 / -25211: no Accessibility access.
+  if (/-1743|\b1002\b|-25211|not allowed|assistive/i.test(stderr)) return 'Allow access';
+  if (new RegExp(`\\(${NOT_FRONTMOST}\\)|did not come to the front`).test(stderr)) return 'App not in front';
+  if (/-1728|-10814|can.t get application/i.test(stderr)) return 'App not found';
+  return 'Failed';
+}
+
+async function macTap(shortcut: string): Promise<void> {
+  const script = macKeystrokeScript(shortcut);
+  await new Promise<void>((resolve, reject) => {
+    execFile('/usr/bin/open', ['-b', APP_BUNDLE_ID], { timeout: 10_000 }, (error) =>
+      error ? reject(new Error('App not found', { cause: error })) : resolve()
+    );
+  });
   return new Promise((resolve, reject) => {
-    execFile('osascript', script.flatMap((line) => ['-e', line]), (error) => (error ? reject(error) : resolve()));
+    execFile('/usr/bin/osascript', script.flatMap((line) => ['-e', line]), { timeout: 10_000 }, (error, _stdout, stderr) => {
+      if (!error) return resolve();
+      reject(new Error(macErrorMessage(`${stderr} ${error.message}`), { cause: error }));
+    });
   });
 }

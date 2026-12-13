@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { windowsKeyCodes } from '../src/keys';
+import { macErrorMessage, macKeystrokeScript, windowsKeyCodes } from '../src/keys';
 import { normalizePairingCode, socketUrl, threadLink } from '../src/t3/local';
 import { describeCause } from '../src/t3/rpc';
 
@@ -51,5 +51,35 @@ describe('windowsKeyCodes', () => {
 
   it('rejects unknown keys', () => {
     expect(() => windowsKeyCodes('mod+hyper')).toThrow(/unsupported/);
+  });
+});
+
+describe('macKeystrokeScript', () => {
+  it('sends mod+shift+d as Cmd+Shift+D once T3 Code is in front', () => {
+    const script = macKeystrokeScript('mod+shift+d');
+    expect(script).toContain('    set frontId to bundle identifier of (first application process whose frontmost is true)');
+    expect(script).toContain('  if frontId is not "com.t3tools.t3code" then error "T3 Code did not come to the front" number 9001');
+    expect(script).toContain('  keystroke "d" using {command down, shift down}');
+  });
+
+  it('uses key codes for named keys', () => {
+    expect(macKeystrokeScript('ctrl+space')).toContain('  key code 49 using {control down}');
+    expect(macKeystrokeScript('alt+f9')).toContain('  key code 101 using {option down}');
+  });
+
+  it('escapes quotes and rejects unknown keys', () => {
+    expect(macKeystrokeScript("mod+'")).toContain(`  keystroke "'" using {command down}`);
+    expect(() => macKeystrokeScript('mod+hyper')).toThrow(/unsupported/);
+    expect(() => macKeystrokeScript('hyper+d')).toThrow(/unsupported/);
+  });
+});
+
+describe('macErrorMessage', () => {
+  it('maps osascript failures to key-sized messages', () => {
+    expect(macErrorMessage('execution error: Not authorized to send Apple events to System Events. (-1743)')).toBe('Allow access');
+    expect(macErrorMessage('System Events got an error: osascript is not allowed to send keystrokes. (1002)')).toBe('Allow access');
+    expect(macErrorMessage('execution error: T3 Code did not come to the front (9001)')).toBe('App not in front');
+    expect(macErrorMessage("execution error: Can't get application id \"com.t3tools.t3code\". (-1728)")).toBe('App not found');
+    expect(macErrorMessage('something else')).toBe('Failed');
   });
 });

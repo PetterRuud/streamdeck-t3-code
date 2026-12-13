@@ -16,7 +16,7 @@ export async function openThread(environmentId: string, threadId: string): Promi
 /** Brings T3 Code to the front without navigating. */
 export async function focusApp(): Promise<void> {
   if (process.platform === 'darwin') {
-    spawn('open', ['-b', 'com.t3tools.t3code'], { detached: true, stdio: 'ignore' }).unref();
+    spawn('/usr/bin/open', ['-b', 'com.t3tools.t3code'], { detached: true, stdio: 'ignore' }).unref();
     return;
   }
   const exe = await findAppExecutable();
@@ -33,5 +33,5 @@ async function openUrl(url: string): Promise<void> {
     spawn('rundll32.exe', ['url.dll,FileProtocolHandler', url], { detached: true, stdio: 'ignore' }).unref();
     return;
   }
-  spawn(process.platform === 'darwin' ? 'open' : 'xdg-open', [url], { detached: true, stdio: 'ignore' }).unref();
+  spawn(process.platform === 'darwin' ? '/usr/bin/open' : 'xdg-open', [url], { detached: true, stdio: 'ignore' }).unref();
 }

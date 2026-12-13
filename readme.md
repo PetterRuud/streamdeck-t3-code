@@ -1,6 +1,8 @@
-# T3 Code for Stream Deck
+# Turnkey for T3 Code
 
-Stream Deck keys for [T3 Code](https://github.com/pingdotgg/t3code): see what your agents are doing, approve or stop them, keep an eye on usage limits, and dictate with push-to-talk.
+> **Unofficial.** Turnkey is an independent Stream Deck plugin. It is not affiliated with, endorsed by, or maintained by T3 Tools, Inc. "T3 Code" is a trademark of T3 Tools, Inc.
+
+Stream Deck keys for the [T3 Code](https://github.com/pingdotgg/t3code) desktop app: see what your agents are doing, approve or stop them, keep an eye on usage limits, and dictate with push-to-talk.
 
 ## Actions
 
@@ -34,7 +36,8 @@ T3 Code's dictation (`composer.dictation`, default <kbd>Ctrl/Cmd</kbd>+<kbd>Shif
 2. Holds the shortcut down for as long as you hold the key, then releases it.
 
 - **Windows:** the keystrokes are sent by a small long-running PowerShell helper (`keybd_event`), so no native modules are needed.
-- **macOS:** both modes act as tap-to-toggle, because AppleScript can't hold a key chord down.
+- **macOS:** the keystroke is sent with AppleScript (System Events), which can't hold a key chord down, so *Hold to talk* taps the shortcut when you press and again when you let go. The plugin waits for T3 Code to be the frontmost app before it sends the shortcut, so it doesn't go to another app.
+  - macOS has to allow Stream Deck to send keystrokes: **System Settings → Privacy & Security → Accessibility**, and **Automation → System Events**. If it's blocked, the key shows an error and the plugin log says what to allow.
 
 In T3 Code's default *auto* voice mode, holding the shortcut for at least 300 ms acts as push-to-talk, and a quick tap toggles dictation on or off. The plugin reads your binding from `~/.t3/userdata/keybindings.json`, so a custom shortcut works too.
 
@@ -46,10 +49,10 @@ You need Node.js 24 and Stream Deck 7.1 or newer.
 pnpm install
 pnpm test        # unit tests (vitest)
 pnpm typecheck
-pnpm build       # bundles to com.petter.t3code.sdPlugin/bin
+pnpm build       # bundles to com.petter.turnkey.sdPlugin/bin
 pnpm watch       # rebuild and restart the plugin on change
 pnpm validate
-streamdeck link com.petter.t3code.sdPlugin
+streamdeck link com.petter.turnkey.sdPlugin
 ```
 
 Source layout:
@@ -62,7 +65,8 @@ Source layout:
 - `src/status.ts` works out a thread's status. It follows the rules of the sidebar's `resolveThreadStatusPill`.
 - `src/render.ts` draws the keys and the dial as SVG.
 - `src/keys.ts` sends the dictation keystrokes, and `src/launch.ts` opens `t3code://threads/<env>/<thread>` links.
-- `scripts/icons.mjs` regenerates the SVG icons. The plugin icon PNGs (`imgs/plugin/icon*.png`) and the Marketplace app icon (`marketplace/app-icon.png`) were drawn separately.
+- `scripts/icons.mjs` writes the action icons and default key images (SVG).
+- `pnpm assets` (`scripts/assets.ts`) writes the key logo as the category icon and plugin icons, and the Marketplace app icon, thumbnail and gallery. It needs Edge or Chrome.
 
 The plugin talks to an internal T3 Code API (orchestration protocol v2, tested against server 0.1.9), so a future T3 Code update could break it.
 

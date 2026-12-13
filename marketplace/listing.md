@@ -5,15 +5,17 @@ https://docs.elgato.com/guidelines/stream-deck/plugins and https://docs.elgato.c
 
 ## Name
 
-- Marketplace: **Plugin T3 Code** (≤ 30 characters, includes "Plugin")
-- Manifest `Name` and `Category`: **T3 Code**
+- Marketplace: **Turnkey Plugin for T3 Code** (26 characters, includes "Plugin")
+- Manifest `Name` and `Category`: **Turnkey for T3 Code**
 
-"T3 Code" is T3 Tools' product name. Ask them for permission before submitting, and keep
-"Not affiliated with T3 Tools." in the description.
+"T3 Code" is T3 Tools' trademark. Their policy (TRADEMARK.md in github.com/pingdotgg/t3code)
+allows factual references only if the project is prominently marked unofficial, so the
+description opens with the disclaimer, and the thumbnail and readme carry it too.
+Don't use T3 logos or icons anywhere.
 
 ## Description (250–1,500 characters, plain text in the first 250)
 
-Keep an eye on your T3 Code coding agents without leaving what you're doing. See each thread's status, approve or stop agents, watch your Claude and Codex usage limits and context window, and dictate into the composer with push-to-talk, right from your Stream Deck.
+Unofficial plugin for T3 Code, not affiliated with or endorsed by T3 Tools. Keep an eye on your coding agents without leaving what you're doing: see each thread's status, approve or stop agents, watch your Claude and Codex usage limits and context window, and dictate into the composer with push-to-talk, right from your Stream Deck.
 
 Actions:
 - Thread Status: shows whether a thread is working, waiting for approval, needs input, failed or done. Press to open the thread.
@@ -27,9 +29,9 @@ Every thread key can follow one thread or pick the most urgent one automatically
 
 Requirements: the T3 Code desktop app running on the same computer. The plugin pairs with it on its own the first time, with read and operate access only. Push to Talk needs voice input set up in T3 Code, and sends T3 Code's dictation shortcut to the app window.
 
-Not affiliated with T3 Tools.
+Turnkey is an independent project. "T3 Code" is a trademark of T3 Tools, Inc.
 
-<!-- ~1,180 characters. Re-count after edits. -->
+<!-- ~1,300 characters. Re-count after edits. -->
 
 ## Release notes — 0.1.0.0
 
@@ -39,9 +41,9 @@ First release: Thread Status, Approve, Stop, Usage Limits (key and dial), Contex
 
 | Asset | Spec | Status |
 | --- | --- | --- |
-| App icon | 288 × 288 PNG | `app-icon.png` (redo if the name/logo changes) |
+| App icon | 288 × 288 PNG | `app-icon.png` |
 | Thumbnail | 1920 × 960 PNG, static, English text | `thumbnail.png` |
-| Gallery | 3–10 items; images 1920 × 960 PNG; video MP4 1920 × 1080, keep under 50 MB | `gallery-1.png` … `gallery-4.png` (regenerate with `pnpm gallery`) |
+| Gallery | 3–10 items; images 1920 × 960 PNG; video MP4 1920 × 1080, keep under 50 MB | `gallery-1.png` … `gallery-4.png` (regenerate everything with `pnpm assets`) |
 | Demo video | Recommended: the Usage Limits key needs a paid Claude/Codex plan | Optional |
 
 ## Additional links
@@ -51,11 +53,10 @@ First release: Thread Status, Approve, Stop, Usage Limits (key and dial), Contex
 
 ## Before submitting
 
-- [x] Decide the name: "Plugin T3 Code" (manifest "T3 Code").
-- [ ] Ask T3 Tools for permission to use the name and the T3 mark in the icons.
+- [x] Rename away from T3's branding: "Turnkey for T3 Code", own key logo, unofficial disclaimer.
 - [ ] Manifest `Author` matches the Marketplace organization name exactly.
 - [x] Make the GitHub repo public (manifest `URL`, `SupportURL` and the settings panel's "Setup help" link point to it), and add a license (MIT).
 - [ ] Test on macOS (manifest declares macOS 12+).
 - [ ] Declare AI usage in Maker Console.
 - [ ] Check the name is unique on the Marketplace.
-- [ ] `pnpm build && pnpm validate && streamdeck pack com.petter.t3code.sdPlugin`
+- [ ] `pnpm build && pnpm validate && streamdeck pack com.petter.turnkey.sdPlugin`

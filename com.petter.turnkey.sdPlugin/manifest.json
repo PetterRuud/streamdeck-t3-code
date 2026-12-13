@@ -1,13 +1,13 @@
 {
   "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
-  "UUID": "com.petter.t3code",
-  "Name": "T3 Code",
+  "UUID": "com.petter.turnkey",
+  "Name": "Turnkey for T3 Code",
   "Version": "0.1.0.0",
   "Author": "Petter",
-  "Description": "See and control your T3 Code agents: thread status, approvals, stop, usage limits, context window and push-to-talk dictation.",
+  "Description": "Unofficial plugin for T3 Code, not affiliated with T3 Tools. See and control your coding agents: thread status, approvals, stop, usage limits, context window and push-to-talk dictation.",
   "URL": "https://github.com/PetterRuud/streamdeck-t3-code",
   "SupportURL": "https://github.com/PetterRuud/streamdeck-t3-code/issues",
-  "Category": "T3 Code",
+  "Category": "Turnkey for T3 Code",
   "CategoryIcon": "imgs/plugin/category-icon",
   "Icon": "imgs/plugin/icon",
   "CodePath": "bin/plugin.js",
@@ -32,7 +32,7 @@
   "Actions": [
     {
       "Name": "Thread Status",
-      "UUID": "com.petter.t3code.status",
+      "UUID": "com.petter.turnkey.status",
       "Icon": "imgs/actions/status/icon",
       "Tooltip": "Working, waiting for approval, done… Press to open the thread.",
       "Controllers": ["Keypad"],
@@ -41,7 +41,7 @@
     },
     {
       "Name": "Approve",
-      "UUID": "com.petter.t3code.approve",
+      "UUID": "com.petter.turnkey.approve",
       "Icon": "imgs/actions/approve/icon",
       "Tooltip": "Lights up when an agent waits for approval. Press to approve, hold to decline.",
       "Controllers": ["Keypad"],
@@ -50,7 +50,7 @@
     },
     {
       "Name": "Stop",
-      "UUID": "com.petter.t3code.stop",
+      "UUID": "com.petter.turnkey.stop",
       "Icon": "imgs/actions/stop/icon",
       "Tooltip": "Stops the running turn.",
       "Controllers": ["Keypad"],
@@ -59,7 +59,7 @@
     },
     {
       "Name": "Usage Limits",
-      "UUID": "com.petter.t3code.usage",
+      "UUID": "com.petter.turnkey.usage",
       "Icon": "imgs/actions/usage/icon",
       "Tooltip": "How much of your Claude/Codex session and weekly limits is left. Press to cycle windows.",
       "Controllers": ["Keypad", "Encoder"],
@@ -76,7 +76,7 @@
     },
     {
       "Name": "Context Window",
-      "UUID": "com.petter.t3code.context",
+      "UUID": "com.petter.turnkey.context",
       "Icon": "imgs/actions/context/icon",
       "Tooltip": "How much of a thread's context window is left. Press to open the thread.",
       "Controllers": ["Keypad"],
@@ -85,7 +85,7 @@
     },
     {
       "Name": "Push to Talk",
-      "UUID": "com.petter.t3code.dictate",
+      "UUID": "com.petter.turnkey.dictate",
       "Icon": "imgs/actions/dictate/icon",
       "Tooltip": "Hold to dictate into the T3 Code composer.",
       "Controllers": ["Keypad"],

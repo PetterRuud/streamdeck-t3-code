@@ -92,6 +92,24 @@ function ring(percent: number, colour: string, cy = 78, r = 40): string {
 
 // ---- Connection screens (shared by every action) ---------------------------
 
+/**
+ * The Turnkey logo: a key, drawn on a 24×24 grid. Shared by the keys, the
+ * category icon and the plugin/Marketplace icons (scripts/assets.ts).
+ */
+export function keyGlyph(stroke = '#FFFFFF', bow = stroke): string {
+  return (
+    `<circle cx="7" cy="12" r="4.6" fill="none" stroke="${bow}" stroke-width="2"/>` +
+    `<circle cx="7" cy="12" r="1.5" fill="${bow}"/>` +
+    `<path d="M11.6 12 H21.4 M17.6 12 V15.6 M21.4 12 V15" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`
+  );
+}
+
+/** The key logo, centred at (72, y), `size` px wide. */
+function logo(y: number, size: number, colour: string): string {
+  const scale = size / 24;
+  return `<g transform="translate(${72 - size / 2} ${y - size / 2}) scale(${scale})">${keyGlyph(colour)}</g>`;
+}
+
 export type ConnectionView =
   | { kind: 'offline'; message?: string }
   | { kind: 'unpaired'; message?: string }
@@ -99,20 +117,20 @@ export type ConnectionView =
   | { kind: 'connecting' };
 
 export function renderConnection(view: ConnectionView): string {
-  const logo = text(72, 50, 'T3', 30, { fill: '#FFFFFF' });
+  const mark = logo(46, 52, '#FFFFFF');
   switch (view.kind) {
     case 'pairing':
-      return svg(logo + text(72, 88, 'Pairing…', 18, { fill: STATE_COLOURS.working }));
+      return svg(mark + text(72, 88, 'Pairing…', 18, { fill: STATE_COLOURS.working }));
     case 'connecting':
-      return svg(logo + text(72, 88, 'Connecting', 17, { fill: MUTED }));
+      return svg(mark + text(72, 88, 'Connecting', 17, { fill: MUTED }));
     case 'unpaired':
       return svg(
-        logo +
+        mark +
           text(72, 86, 'Press to pair', 17, { fill: STATE_COLOURS.approval }) +
           (view.message ? footer(view.message) : footer('with T3 Code'))
       );
     case 'offline':
-      return svg(logo + text(72, 88, 'Offline', 20, { fill: STATE_COLOURS.failed }) + footer('Open T3 Code'));
+      return svg(mark + text(72, 88, 'Offline', 20, { fill: STATE_COLOURS.failed }) + footer('Open T3 Code'));
   }
 }
 
@@ -145,7 +163,7 @@ export function renderStatus(view: StatusView): string {
 }
 
 export function renderNoThread(message = 'No threads'): string {
-  return svg(text(72, 66, 'T3', 26, { fill: '#3A414B' }) + text(72, 96, message, 16, { fill: MUTED, weight: 'normal' }));
+  return svg(logo(62, 48, '#3A414B') + text(72, 96, message, 16, { fill: MUTED, weight: 'normal' }));
 }
 
 // ---- Approve ------------------------------------------------------------------

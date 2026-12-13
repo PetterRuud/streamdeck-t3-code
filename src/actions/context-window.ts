@@ -11,7 +11,7 @@ export type ContextSettings = ThreadSettings;
  * `auto` follows the most urgent thread. Press to open the thread.
  */
 export class ContextWindow extends T3Action<ContextSettings> {
-  override readonly manifestId = 'com.petter.t3code.context';
+  override readonly manifestId = 'com.petter.turnkey.context';
 
   private target(control: Control<ContextSettings>): ThreadShell | undefined {
     return pickThread(this.t3.threads.values(), control.settings.thread ?? 'auto');
