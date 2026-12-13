@@ -1,4 +1,5 @@
 {
+  "license": "MIT",
   "scripts": {
     "build": "tsc --noEmit -p . && rolldown -c",
     "watch": "rolldown -c -w",
