@@ -59,6 +59,8 @@
       .status.warn { color: var(--warn); }
       .status.bad { color: var(--bad); }
       .error { color: var(--bad); }
+      a { color: var(--accent); text-decoration: none; }
+      a:hover { text-decoration: underline; }
       hr { border: 0; border-top: 1px solid #3a3a3a; margin: 10px 0 6px 94px; }
       [hidden] { display: none !important; }
     </style>
@@ -147,11 +149,13 @@
           “Stream Deck”.
         </div>
         <div class="hint error" id="pair-error"></div>
+        <div class="hint"><a href="#" id="help">Setup help</a></div>
       </div>
     </div>
 
     <script>
       const $ = (id) => document.getElementById(id);
+      const HELP_URL = 'https://github.com/PetterRuud/streamdeck-t3-code#connecting';
       const THREAD_ACTIONS = {
         'com.petter.t3code.status': 'Automatic: most urgent thread',
         'com.petter.t3code.approve': 'Automatic: any thread waiting',
@@ -327,6 +331,12 @@
         sendToPlugin({ type: 'pair', code });
       });
       $('unpair').addEventListener('click', () => sendToPlugin({ type: 'unpair' }));
+      $('help').addEventListener('click', (e) => {
+        e.preventDefault();
+        if (websocket && websocket.readyState === WebSocket.OPEN) {
+          websocket.send(JSON.stringify({ event: 'openUrl', payload: { url: HELP_URL } }));
+        }
+      });
     </script>
   </body>
 </html>

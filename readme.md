@@ -9,7 +9,7 @@ Stream Deck keys for [T3 Code](https://github.com/pingdotgg/t3code): see what yo
 | **Thread Status** | The status a thread has in the T3 Code sidebar: Working (with elapsed time), Approve, Input, Failed, Done, Idle. In *Automatic* mode it follows the most urgent thread, and a badge counts threads waiting on you. | Opens the thread in T3 Code. |
 | **Approve** | Turns amber when an agent is waiting for approval (command, file change, permission…). | Approves. Hold (0.7 s) to decline. Questions that need typed answers open the thread instead. |
 | **Stop** | Turns red while a turn is running. | Stops the turn. |
-| **Usage Limits** | How much of your provider limits is left (Claude/Codex session, weekly…), as a ring, plus a reset countdown. | Cycles through the limit windows. On a dial, the touch screen shows every window as a bar; turn to switch provider, press to refresh. |
+| **Usage Limits** | How much of your provider limits is left (Claude/Codex session, weekly…), as a ring, plus a reset countdown. | Cycles through the limit windows. On a dial, the touch strip shows every window as a bar; turn to switch provider, press to refresh. |
 | **Context Window** | How much of a thread's context window is left (`150k / 1M`). | Opens the thread. |
 | **Push to Talk** | A mic that turns red while you talk. | Hold to dictate into the T3 Code composer (or tap to start and stop, if you pick that mode). Pick a thread to jump to it first. |
 
@@ -62,6 +62,6 @@ Source layout:
 - `src/status.ts` works out a thread's status. It follows the rules of the sidebar's `resolveThreadStatusPill`.
 - `src/render.ts` draws the keys and the dial as SVG.
 - `src/keys.ts` sends the dictation keystrokes, and `src/launch.ts` opens `t3code://threads/<env>/<thread>` links.
-- `scripts/icons.mjs` regenerates the SVG icons. The marketplace PNGs were drawn separately.
+- `scripts/icons.mjs` regenerates the SVG icons. The plugin icon PNGs (`imgs/plugin/icon*.png`) and the Marketplace app icon (`marketplace/app-icon.png`) were drawn separately.
 
 The plugin talks to an internal T3 Code API (orchestration protocol v2, tested against server 0.1.9), so a future T3 Code update could break it.

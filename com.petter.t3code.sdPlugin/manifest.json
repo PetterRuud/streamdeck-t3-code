@@ -5,10 +5,11 @@
   "Version": "0.1.0.0",
   "Author": "Petter",
   "Description": "See and control your T3 Code agents: thread status, approvals, stop, usage limits, context window and push-to-talk dictation.",
-  "URL": "https://github.com/pingdotgg/t3code",
+  "URL": "https://github.com/PetterRuud/streamdeck-t3-code",
+  "SupportURL": "https://github.com/PetterRuud/streamdeck-t3-code/issues",
   "Category": "T3 Code",
   "CategoryIcon": "imgs/plugin/category-icon",
-  "Icon": "imgs/plugin/marketplace",
+  "Icon": "imgs/plugin/icon",
   "CodePath": "bin/plugin.js",
   "PropertyInspectorPath": "ui/inspector.html",
   "SDKVersion": 2,
@@ -26,8 +27,7 @@
     }
   ],
   "Nodejs": {
-    "Version": "24",
-    "Debug": "enabled"
+    "Version": "24"
   },
   "Actions": [
     {
