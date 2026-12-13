@@ -5,9 +5,11 @@ https://docs.elgato.com/guidelines/stream-deck/plugins and https://docs.elgato.c
 
 ## Name
 
-TBD — depends on whether T3 Tools gives permission to use "T3 Code".
-Marketplace name must include the product category (e.g. "… Plugin"), be ≤ 30 characters,
-and not use another company's mark as if it were yours. Keep manifest `Name` and `Category` in step with it.
+- Marketplace: **Plugin T3 Code** (≤ 30 characters, includes "Plugin")
+- Manifest `Name` and `Category`: **T3 Code**
+
+"T3 Code" is T3 Tools' product name. Ask them for permission before submitting, and keep
+"Not affiliated with T3 Tools." in the description.
 
 ## Description (250–1,500 characters, plain text in the first 250)
 
@@ -38,8 +40,8 @@ First release: Thread Status, Approve, Stop, Usage Limits (key and dial), Contex
 | Asset | Spec | Status |
 | --- | --- | --- |
 | App icon | 288 × 288 PNG | `app-icon.png` (redo if the name/logo changes) |
-| Thumbnail | 1920 × 960 PNG, static, English text | TODO |
-| Gallery | 3–10 items; images 1920 × 960 PNG; video MP4 1920 × 1080, keep under 50 MB | TODO |
+| Thumbnail | 1920 × 960 PNG, static, English text | `thumbnail.png` |
+| Gallery | 3–10 items; images 1920 × 960 PNG; video MP4 1920 × 1080, keep under 50 MB | `gallery-1.png` … `gallery-4.png` (regenerate with `pnpm gallery`) |
 | Demo video | Recommended: the Usage Limits key needs a paid Claude/Codex plan | Optional |
 
 ## Additional links
@@ -49,7 +51,8 @@ First release: Thread Status, Approve, Stop, Usage Limits (key and dial), Contex
 
 ## Before submitting
 
-- [ ] Decide the name (permission from T3 Tools, or an unofficial name) and replace the T3 mark in the icons if needed. UUIDs can't change after publishing.
+- [x] Decide the name: "Plugin T3 Code" (manifest "T3 Code").
+- [ ] Ask T3 Tools for permission to use the name and the T3 mark in the icons.
 - [ ] Manifest `Author` matches the Marketplace organization name exactly.
 - [x] Make the GitHub repo public (manifest `URL`, `SupportURL` and the settings panel's "Setup help" link point to it), and add a license (MIT).
 - [ ] Test on macOS (manifest declares macOS 12+).
