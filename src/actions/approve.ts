@@ -35,7 +35,7 @@ function needsYou(t: ThreadShell): boolean {
  * the thread instead, since they need typed answers.
  */
 export class Approve extends T3Action<ApproveSettings> {
-  override readonly manifestId = 'com.petter.turnkey.approve';
+  override readonly manifestId = 'com.petter.t3code.approve';
 
   private target(control: Control<ApproveSettings>): ThreadShell | undefined {
     const thread = pickThread(this.t3.threads.values(), control.settings.thread ?? 'auto', needsYou);

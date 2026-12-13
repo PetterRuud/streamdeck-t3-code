@@ -21,7 +21,7 @@ const NAVIGATE_MS = 700;
  * connection — it only needs the desktop app.
  */
 export class PushToTalk extends T3Action<PushToTalkSettings> {
-  override readonly manifestId = 'com.petter.turnkey.dictate';
+  override readonly manifestId = 'com.petter.t3code.dictate';
   protected override readonly requiresConnection = false;
   private readonly keys = new DictationKeys();
   private shortcut = 'mod+shift+d';

@@ -11,7 +11,7 @@ export type ThreadStatusSettings = ThreadSettings;
  * how many threads need you. Press to open the thread in T3 Code.
  */
 export class ThreadStatus extends T3Action<ThreadStatusSettings> {
-  override readonly manifestId = 'com.petter.turnkey.status';
+  override readonly manifestId = 'com.petter.t3code.status';
   protected override readonly ticks = true;
 
   protected override draw(control: Control<ThreadStatusSettings>): string {

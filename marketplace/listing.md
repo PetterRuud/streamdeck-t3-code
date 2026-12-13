@@ -1,5 +1,9 @@
 # Marketplace listing (Maker Console)
 
+> **Shelved (2026-12-13): not publishing.** The plugin is for personal use and uses the T3 Code
+> name and logo, which T3 Tools' trademark policy doesn't allow on a Marketplace listing.
+> This draft describes the "Turnkey for T3 Code" rename that publishing would need; it's kept for reference.
+
 Draft copy and checklist for the Elgato Marketplace submission. Guidelines:
 https://docs.elgato.com/guidelines/stream-deck/plugins and https://docs.elgato.com/guidelines/products
 
@@ -82,4 +86,4 @@ Notes:
 - [ ] Test on macOS (manifest declares macOS 12+).
 - [ ] Declare AI usage in Maker Console.
 - [ ] Check the name is unique on the Marketplace.
-- [ ] `pnpm build && pnpm validate && streamdeck pack com.petter.turnkey.sdPlugin`
+- [ ] `pnpm build && pnpm validate && streamdeck pack com.petter.t3code.sdPlugin`

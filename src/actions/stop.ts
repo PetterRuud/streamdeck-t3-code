@@ -10,7 +10,7 @@ export type StopSettings = ThreadSettings;
  * running thread; the key is red only while something is running.
  */
 export class Stop extends T3Action<StopSettings> {
-  override readonly manifestId = 'com.petter.turnkey.stop';
+  override readonly manifestId = 'com.petter.t3code.stop';
   protected override readonly ticks = true;
 
   private target(control: Control<StopSettings>): ThreadShell | undefined {

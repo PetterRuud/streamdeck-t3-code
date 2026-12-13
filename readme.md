@@ -1,6 +1,6 @@
-# Turnkey for T3 Code
+# T3 Code for Stream Deck
 
-> **Unofficial.** Turnkey is an independent Stream Deck plugin. It is not affiliated with, endorsed by, or maintained by T3 Tools, Inc. "T3 Code" is a trademark of T3 Tools, Inc.
+> **Unofficial.** This is an independent, personal Stream Deck plugin. It is not affiliated with, endorsed by, or maintained by T3 Tools, Inc. "T3 Code" and the T3 logo are trademarks of T3 Tools, Inc.
 
 Stream Deck keys for the [T3 Code](https://github.com/pingdotgg/t3code) desktop app: see what your agents are doing, approve or stop them, keep an eye on usage limits, and dictate with push-to-talk.
 
@@ -49,10 +49,10 @@ You need Node.js 24 and Stream Deck 7.1 or newer.
 pnpm install
 pnpm test        # unit tests (vitest)
 pnpm typecheck
-pnpm build       # bundles to com.petter.turnkey.sdPlugin/bin
+pnpm build       # bundles to com.petter.t3code.sdPlugin/bin
 pnpm watch       # rebuild and restart the plugin on change
 pnpm validate
-streamdeck link com.petter.turnkey.sdPlugin
+streamdeck link com.petter.t3code.sdPlugin
 ```
 
 Source layout:
@@ -65,8 +65,8 @@ Source layout:
 - `src/status.ts` works out a thread's status. It follows the rules of the sidebar's `resolveThreadStatusPill`.
 - `src/render.ts` draws the keys and the dial as SVG.
 - `src/keys.ts` sends the dictation keystrokes, and `src/launch.ts` opens `t3code://threads/<env>/<thread>` links.
-- `scripts/icons.mjs` writes the action icons and default key images (SVG).
-- `pnpm assets` (`scripts/assets.ts`) writes the key logo as the category icon and plugin icons, and the Marketplace app icon, thumbnail and gallery. It needs Edge or Chrome.
+- `scripts/icons.mjs` regenerates the SVG icons. The plugin icon PNGs (`imgs/plugin/icon*.png`) and `marketplace/app-icon.png` were drawn separately.
+- `pnpm gallery` (`scripts/gallery.ts`) renders `marketplace/` images from the real key drawings. It needs Edge or Chrome.
 
 The plugin talks to an internal T3 Code API (orchestration protocol v2, tested against server 0.1.9), so a future T3 Code update could break it.
 

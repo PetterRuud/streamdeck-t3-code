@@ -2,7 +2,7 @@
 <html>
   <head>
     <meta charset="utf-8" />
-    <title>Turnkey for T3 Code</title>
+    <title>T3 Code</title>
     <style>
       :root {
         --bg: #2d2d2d;
@@ -157,11 +157,11 @@
       const $ = (id) => document.getElementById(id);
       const HELP_URL = 'https://github.com/PetterRuud/streamdeck-t3-code#connecting';
       const THREAD_ACTIONS = {
-        'com.petter.turnkey.status': 'Automatic: most urgent thread',
-        'com.petter.turnkey.approve': 'Automatic: any thread waiting',
-        'com.petter.turnkey.stop': 'Automatic: latest running thread',
-        'com.petter.turnkey.context': 'Automatic: most urgent thread',
-        'com.petter.turnkey.dictate': 'Whatever thread is open',
+        'com.petter.t3code.status': 'Automatic: most urgent thread',
+        'com.petter.t3code.approve': 'Automatic: any thread waiting',
+        'com.petter.t3code.stop': 'Automatic: latest running thread',
+        'com.petter.t3code.context': 'Automatic: most urgent thread',
+        'com.petter.t3code.dictate': 'Whatever thread is open',
       };
 
       let websocket = null;
@@ -186,7 +186,7 @@
           websocket.send(JSON.stringify({ event: registerEvent, uuid }));
           sendToPlugin({ type: 'getConnection' });
           if (THREAD_ACTIONS[actionUuid]) sendToPlugin({ type: 'getThreads' });
-          if (actionUuid === 'com.petter.turnkey.usage') sendToPlugin({ type: 'getProviders' });
+          if (actionUuid === 'com.petter.t3code.usage') sendToPlugin({ type: 'getProviders' });
         };
         websocket.onmessage = (msg) => {
           const data = JSON.parse(msg.data);
@@ -214,11 +214,11 @@
 
       function setupSections() {
         $('thread-item').hidden = !THREAD_ACTIONS[actionUuid];
-        $('approve-section').hidden = actionUuid !== 'com.petter.turnkey.approve';
-        $('usage-section').hidden = actionUuid !== 'com.petter.turnkey.usage';
-        $('dictate-section').hidden = actionUuid !== 'com.petter.turnkey.dictate';
+        $('approve-section').hidden = actionUuid !== 'com.petter.t3code.approve';
+        $('usage-section').hidden = actionUuid !== 'com.petter.t3code.usage';
+        $('dictate-section').hidden = actionUuid !== 'com.petter.t3code.dictate';
         $('thread-hint').textContent =
-          actionUuid === 'com.petter.turnkey.dictate'
+          actionUuid === 'com.petter.t3code.dictate'
             ? 'Pick a thread to jump to it before dictating.'
             : 'Automatic follows threads as they change: approvals first, then questions, failures and running work.';
       }
@@ -236,7 +236,7 @@
           // Lists arrive empty until connected; refresh them once we are.
           if (msg.connection.kind === 'connected') {
             if (THREAD_ACTIONS[actionUuid] && threads.length === 0) sendToPlugin({ type: 'getThreads' });
-            if (actionUuid === 'com.petter.turnkey.usage' && providers.length === 0) sendToPlugin({ type: 'getProviders' });
+            if (actionUuid === 'com.petter.t3code.usage' && providers.length === 0) sendToPlugin({ type: 'getProviders' });
           }
         } else if (msg.type === 'error') {
           $('pair-error').textContent = msg.message;

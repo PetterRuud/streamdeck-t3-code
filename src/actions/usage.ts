@@ -15,7 +15,7 @@ export type UsageSettings = JsonObject & {
  * window is left and when it resets. Press (or turn the dial) to cycle windows.
  */
 export class UsageLimits extends T3Action<UsageSettings> {
-  override readonly manifestId = 'com.petter.turnkey.usage';
+  override readonly manifestId = 'com.petter.t3code.usage';
   protected override readonly ticks = true;
 
   private provider(settings: UsageSettings): ServerProvider | undefined {
