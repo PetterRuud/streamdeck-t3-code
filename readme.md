@@ -65,3 +65,7 @@ Source layout:
 - `scripts/icons.mjs` regenerates the SVG icons. The plugin icon PNGs (`imgs/plugin/icon*.png`) and the Marketplace app icon (`marketplace/app-icon.png`) were drawn separately.
 
 The plugin talks to an internal T3 Code API (orchestration protocol v2, tested against server 0.1.9), so a future T3 Code update could break it.
+
+## License
+
+[MIT](LICENSE)

@@ -51,7 +51,7 @@ First release: Thread Status, Approve, Stop, Usage Limits (key and dial), Contex
 
 - [ ] Decide the name (permission from T3 Tools, or an unofficial name) and replace the T3 mark in the icons if needed. UUIDs can't change after publishing.
 - [ ] Manifest `Author` matches the Marketplace organization name exactly.
-- [ ] Make the GitHub repo public (manifest `URL`, `SupportURL` and the settings panel's "Setup help" link point to it), and add a license.
+- [x] Make the GitHub repo public (manifest `URL`, `SupportURL` and the settings panel's "Setup help" link point to it), and add a license (MIT).
 - [ ] Test on macOS (manifest declares macOS 12+).
 - [ ] Declare AI usage in Maker Console.
 - [ ] Check the name is unique on the Marketplace.
